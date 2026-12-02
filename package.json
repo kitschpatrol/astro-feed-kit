@@ -64,13 +64,13 @@
 	},
 	"devDependencies": {
 		"@astrojs/check": "^0.9.12",
-		"@kitschpatrol/chagent": "0.5.0",
-		"@kitschpatrol/shared-config": "^8.14.1",
+		"@kitschpatrol/chagent": "0.8.0",
+		"@kitschpatrol/shared-config": "^8.15.0",
 		"@types/hast": "3.0.5",
 		"@types/node": "~24.13.6",
-		"astro": "^7.4.7",
+		"astro": "^7.4.13",
 		"bumpp": "^12.3.0",
-		"defuddle": "^0.19.6",
+		"defuddle": "^0.19.13",
 		"hast-util-sanitize": "5.0.2",
 		"linkedom": "^0.18.15",
 		"node-addon-api": "^8.9.2",
@@ -78,13 +78,13 @@
 		"shx": "^0.4.0",
 		"tsdown": "^0.23.7",
 		"typescript": "~6.0.3",
-		"vite": "^8.3.6",
-		"vitest": "^5.1.0"
+		"vite": "^8.4.0",
+		"vitest": "^5.1.2"
 	},
 	"peerDependencies": {
 		"astro": "^7.3.6"
 	},
-	"packageManager": "pnpm@12.18.0",
+	"packageManager": "pnpm@12.25.1",
 	"engines": {
 		"node": "^24.16.0 || >=26.3.0"
 	}
