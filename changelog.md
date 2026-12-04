@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschpatrol/chagent).
+
+## [0.6.1] - 2026-12-04
+
+### Fixed
+
+- Update bundled Defuddle to `0.19.13` to fix feed content extraction for images, figures, tables, footnotes, and math, along with Markdown conversion.
+
+### Security
+
+- Include the bundled Defuddle security fix that strips `<title>` elements from MathML during feed content extraction.
+
+### Documentation
+
+- Revise the readme’s pull request guidance and document `chagent` as the tool that maintains the changelog.
+
+### Maintenance
+
+- Update pnpm to `12.26.0` and `chagent` to `0.8.0`, and refresh the shared lint configuration, Astro development dependency, tsdown, Vite, and Vitest.
+- Remove a stale pnpm release-age exemption, the obsolete `@astrojs/astro2tsx` dependency workaround, and unused Knip and CSpell configuration entries.
+- Update the GitHub Actions used for Node.js setup, GitHub release publishing, repository metadata sync, and automated dependency updates.
+
 ## [0.6.0] - 2026-11-07
 
 ### Added
@@ -215,3 +237,4 @@ No notable changes.
 [0.5.0]: https://github.com/kitschpatrol/astro-feed-kit/compare/v0.4.2...v0.5.0
 [0.5.1]: https://github.com/kitschpatrol/astro-feed-kit/compare/v0.5.0...v0.5.1
 [0.6.0]: https://github.com/kitschpatrol/astro-feed-kit/compare/v0.5.1...v0.6.0
+[0.6.1]: https://github.com/kitschpatrol/astro-feed-kit/compare/v0.6.0...v0.6.1
