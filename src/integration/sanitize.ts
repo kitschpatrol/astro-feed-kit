@@ -300,9 +300,10 @@ type SanitizeDocument = ReturnType<typeof parseHTML>['document']
 type SanitizeNode = NonNullable<SanitizeDocument['firstChild']>
 type SanitizeAncestor = NonNullable<SanitizeNode['parentElement']>
 
-// Node.COMMENT_NODE. Inlined as a literal so we don't need a DOM lib
-// reference in tsconfig.
+// Node.COMMENT_NODE and Node.TEXT_NODE. Inlined as literals so we don't need a
+// DOM lib reference in tsconfig.
 const COMMENT_NODE = 8
+const TEXT_NODE = 3
 
 /**
  * Depth-first search for the first HTML comment descendant of `root` whose
@@ -405,6 +406,64 @@ function truncateAtBoundary(
 	body.append(p)
 }
 
+// Contexts where a paragraph is invalid, and where Defuddle's markdown keeps an
+// iframe inline anyway.
+const INLINE_IFRAME_CONTEXTS = 'a, h1, h2, h3, h4, h5, h6, td, th'
+
+/** True for comments and whitespace-only text, which render nothing. */
+function isBlankNode(node: SanitizeNode): boolean {
+	return (
+		node.nodeType === COMMENT_NODE || (node.nodeType === TEXT_NODE && node.nodeValue?.trim() === '')
+	)
+}
+
+/** True if `node` is the first thing on its line within its parent. */
+function startsLine(node: SanitizeNode): boolean {
+	let previous = node.previousSibling
+	while (previous !== null && isBlankNode(previous)) {
+		previous = previous.previousSibling
+	}
+
+	return previous === null || previous.nodeName === 'BR'
+}
+
+/**
+ * Move each iframe that would start a line of Defuddle's markdown into its own
+ * paragraph.
+ *
+ * Defuddle keeps iframes as raw HTML without a blank line after them. In
+ * markdown, a line that starts with `<iframe` opens an HTML block that only a
+ * blank line closes, so lists, code blocks, and inline formatting right after
+ * the iframe would reach the feed as literal markdown.
+ *
+ * One case remains: Defuddle always drops the blank line before a nested list,
+ * so a list directly after an iframe in the same list item stays literal.
+ */
+function isolateIframes(document: SanitizeDocument): void {
+	for (const iframe of document.querySelectorAll('iframe')) {
+		if (iframe.closest(INLINE_IFRAME_CONTEXTS) !== null) {
+			continue
+		}
+
+		const wrapper = document.createElement('p')
+		const paragraph = iframe.closest('p')
+
+		if (paragraph === null) {
+			iframe.replaceWith(wrapper)
+			wrapper.append(iframe)
+		} else if (iframe.parentElement === paragraph && startsLine(iframe)) {
+			// Paragraphs can't nest, so split this one around the iframe.
+			const lead = document.createElement('p')
+			while (paragraph.firstChild !== null && paragraph.firstChild !== iframe) {
+				lead.append(paragraph.firstChild)
+			}
+
+			wrapper.append(iframe)
+			paragraph.before(lead, wrapper)
+		}
+	}
+}
+
 /**
  * Converts a given HTML string into a sanitized version suitable for RSS, Atom,
  * and JSON feeds.
@@ -414,10 +473,12 @@ function truncateAtBoundary(
  * 1. Excerpt truncation runs on the raw DOM before Defuddle, because Defuddle
  *    strips HTML comments during sanitization and then serializes to markdown —
  *    by the time it returns, the `<!-- excerpt -->` marker is gone.
- * 2. Defuddle extracts the main content and converts it to markdown (with
+ * 2. Iframes that would start a line of markdown move into their own paragraph,
+ *    so the content after them still parses as markdown in step 4.
+ * 3. Defuddle extracts the main content and converts it to markdown (with
  *    GFM-compatible pipe tables for simple tables, raw HTML fallback for tables
  *    with colspan/rowspan).
- * 3. The unified processor re-parses that markdown with GFM support, converts
+ * 4. The unified processor re-parses that markdown with GFM support, converts
  *    to hast (preserving any raw HTML via `rehype-raw`), applies feed-specific
  *    transforms (link hardening, iframe host filtering), and finally enforces
  *    an allowlist schema before serializing back to HTML.
@@ -438,6 +499,7 @@ export async function sanitizeHtml(
 ): Promise<string> {
 	const { document } = parseHTML(wrapInHtml(html))
 	truncateAtBoundary(document, excerptBoundary, permalink)
+	isolateIframes(document)
 	const { content } = await Defuddle(document, permalink, {
 		markdown: true,
 		// Defuddle's default removal passes target messy web pages — ads,

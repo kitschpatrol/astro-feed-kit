@@ -146,6 +146,85 @@ describe('sanitizeHtml: integration', () => {
 	})
 })
 
+describe('sanitizeHtml: content next to iframes', () => {
+	const VIMEO = '<iframe src="https://player.vimeo.com/video/1"></iframe>'
+	const BLOCKED = '<iframe src="https://evil.example/embed"></iframe>'
+	const LIST_AND_CODE =
+		'<ul><li>one</li><li>two</li></ul><pre><code class="language-js">let a = 1</code></pre>'
+
+	it.each([
+		['an allowed iframe', VIMEO],
+		['a dropped iframe', BLOCKED],
+		['an iframe in a <div>', `<div>${VIMEO}</div>`],
+		['consecutive iframes', `${VIMEO}${BLOCKED}${VIMEO}`],
+	])('keeps the list and code block after %s', async (_label, embed) => {
+		const out = await sanitizeHtml(`<p>Intro.</p>${embed}${LIST_AND_CODE}`, PERMALINK, false)
+		expect(out).toContain('<li>one</li>')
+		expect(out).toContain('<pre><code class="language-js">let a = 1')
+		expect(out).not.toContain('- one')
+		expect(out).not.toContain('```')
+		expect(out).not.toContain('evil.example')
+	})
+
+	it.each([
+		['blockquote', `<blockquote>${VIMEO}${LIST_AND_CODE}</blockquote>`],
+		[
+			'list item',
+			`<ul><li>${VIMEO}<pre><code class="language-js">let a = 1</code></pre></li></ul>`,
+		],
+	])('keeps a code block that follows an iframe inside a %s', async (_label, html) => {
+		const out = await sanitizeHtml(html, PERMALINK, false)
+		expect(out).toContain('<pre><code class="language-js">let a = 1')
+		expect(out).not.toContain('```')
+		expect(out).toContain(VIMEO)
+	})
+
+	it.each([
+		['at the start of a paragraph', `<p>${VIMEO} after <em>this</em>.</p>`],
+		['after a line break', `<p>Before<br>${VIMEO} after <em>this</em>.</p>`],
+		['before loose text in a <div>', `<div>${VIMEO} after <em>this</em>.</div>`],
+	])('keeps inline formatting after an iframe %s', async (_label, html) => {
+		const out = await sanitizeHtml(html, PERMALINK, false)
+		expect(out).toContain('after <em>this</em>.')
+		expect(out).toContain(VIMEO)
+	})
+
+	it('leaves iframes after text or an image, in a link, or in a table cell in place', async () => {
+		const sentence = await sanitizeHtml(`<p>Before ${VIMEO} after.</p>`, PERMALINK, false)
+		expect(sentence).toContain(`<p>Before ${VIMEO}after.</p>`)
+
+		const afterImage = await sanitizeHtml(
+			`<p><img src="https://example.com/a.png" alt="a">${VIMEO}</p>`,
+			PERMALINK,
+			false,
+		)
+		expect(afterImage).toContain(`<p><img src="https://example.com/a.png" alt="a">${VIMEO}</p>`)
+
+		const link = await sanitizeHtml(
+			`<a href="https://example.org/">${VIMEO}</a><p>after</p>`,
+			PERMALINK,
+			false,
+		)
+		expect(link).toContain(`<a href="https://example.org/">${VIMEO}</a>`)
+
+		const cell = await sanitizeHtml(
+			`<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>${VIMEO}</td><td>x</td></tr></tbody></table>`,
+			PERMALINK,
+			false,
+		)
+		expect(cell).toContain(`<td>${VIMEO}</td>`)
+	})
+
+	it('does not alter iframe markup shown in a code sample', async () => {
+		const out = await sanitizeHtml(
+			'<pre><code class="language-html">&lt;iframe src="x"&gt;&lt;/iframe&gt;\n- text</code></pre>',
+			PERMALINK,
+			false,
+		)
+		expect(out).toContain('&#x3C;iframe src="x">&#x3C;/iframe>\n- text')
+	})
+})
+
 // `markdownToHtml` is the post-Defuddle layer: remarkParse → remarkGfm →
 // remarkRehype(allowDangerousHtml) → rehypeRaw → rehypeFeedTransform →
 // rehypeSanitize → rehypeStringify. Testing it directly lets us probe behavior
