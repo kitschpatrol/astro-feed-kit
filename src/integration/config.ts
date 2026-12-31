@@ -93,13 +93,13 @@ export type SourceInput = string | { [C in CollectionKey]: Source<C> }[Collectio
  * DOM before Defuddle runs, so everything after the boundary is dropped from
  * the feed.
  *
- * - `{comment}` matches an HTML comment whose trimmed text equals `comment` (e.g.
- *   `{comment: 'excerpt'}` matches `<!-- excerpt -->`).
+ * - `{comment}` matches an HTML comment whose trimmed text equals `comment`
+ *   (e.g. `{comment: 'excerpt'}` matches `<!-- excerpt -->`).
  * - `{selector}` matches the first element under `<body>` returned by
  *   `Document.querySelector(selector)`.
- * - `{readMore}` optionally appends a "Continue reading..." link pointing to the
- *   entry's permalink after truncation. Pass `true` for the default text, or a
- *   string to customize it.
+ * - `{readMore}` optionally appends a "Continue reading..." link pointing to
+ *   the entry's permalink after truncation. Pass `true` for the default text,
+ *   or a string to customize it.
  */
 export type ExcerptBoundary =
 	| { comment: string; readMore?: boolean | string }
@@ -174,8 +174,8 @@ export type FeedKitConfig = {
 	 * normalized to end with `/`. If you set it yourself, include your `base`
 	 * path. Two fields are deliberately excluded:
 	 *
-	 * - `feedLinks` — the per-format self-advertisement URLs written into each feed
-	 *   document. Always derived from `formats` + `link` at resolution time;
+	 * - `feedLinks` — the per-format self-advertisement URLs written into each
+	 *   feed document. Always derived from `formats` + `link` at resolution time;
 	 *   setting it manually used to silently conflict with the route mount
 	 *   paths.
 	 * - `feed` — the `feed` library writes it as the self link of every format,

@@ -217,7 +217,8 @@ function feedTransform(tree: Root): void {
 /**
  * Rehype plugin: link hardening + iframe host filtering.
  *
- * - `a[target="_blank"]` gets `rel="noopener noreferrer"` appended (idempotent).
+ * - `a[target="_blank"]` gets `rel="noopener noreferrer"` appended
+ *   (idempotent).
  * - `<iframe>` is dropped unless its `src` parses to https on an allowlisted
  *   host. Any `srcDoc` is cleared defensively (also denied by the schema).
  *
@@ -416,8 +417,8 @@ function truncateAtBoundary(
  * 2. Defuddle extracts the main content and converts it to markdown (with
  *    GFM-compatible pipe tables for simple tables, raw HTML fallback for tables
  *    with colspan/rowspan).
- * 3. The unified processor re-parses that markdown with GFM support, converts to
- *    hast (preserving any raw HTML via `rehype-raw`), applies feed-specific
+ * 3. The unified processor re-parses that markdown with GFM support, converts
+ *    to hast (preserving any raw HTML via `rehype-raw`), applies feed-specific
  *    transforms (link hardening, iframe host filtering), and finally enforces
  *    an allowlist schema before serializing back to HTML.
  *

@@ -1,6 +1,6 @@
 import { cspellConfig } from '@kitschpatrol/cspell-config'
 
 export default cspellConfig({
-	ignorePaths: ['research/**', '**/changelog.md'],
+	ignorePaths: ['research/**'],
 	words: ['inlines', 'Monette', 'msgbox', 'Praß', 'rels', 'ZZZBELOWZZZ'],
 })

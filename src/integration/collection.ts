@@ -37,9 +37,9 @@ export type SourceEntries = {
  *
  * 1. Filter — built-in gate (drops `draft: true`) composed with the source's
  *    optional `filter`.
- * 2. Contract validation — `FeedEligibleEntrySchema` (`{title, date}`) is enforced
- *    on each surviving entry's `data`. Throws with collection and id context on
- *    failure; silent exclusion would mask real problems.
+ * 2. Contract validation — `FeedEligibleEntrySchema` (`{title, date}`) is
+ *    enforced on each surviving entry's `data`. Throws with collection and id
+ *    context on failure; silent exclusion would mask real problems.
  * 3. Sort — if the source sets `sort`, applies it; otherwise preserves
  *    `getCollection` order.
  * 4. Limit — if the source sets `limit`, caps to that many entries.
