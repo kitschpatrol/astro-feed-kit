@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschpatrol/chagent).
 
+## [0.6.2] - 2026-12-31
+
+### Fixed
+
+- Fix lists, code blocks, and inline formatting appearing as literal Markdown in feeds after an `<iframe>` at the start of a line. Nested lists directly following an iframe in the same list item remain affected.
+
+### Maintenance
+
+- Add sanitization regression tests for content following allowed, blocked, and consecutive iframes, inline iframe placement, and iframe markup in code samples.
+- Update the `unified` runtime dependency to `^11.0.6`.
+- Update pnpm to `12.31.0` and `chagent` to `0.11.0`, and refresh the shared lint configuration, Astro development dependency, node-gyp, tsdown, and Vite.
+- Add a pnpm peer dependency override for `@astrojs/markdown-satteri` compatibility with MDX and Starlight, and migrate the ESLint 10 workaround for `eslint-plugin-jsx-a11y` to a peer override.
+- Remove explicit changelog exclusions from CSpell and ESLint and include the `playground` workspace in Knip checks.
+- Use `git merge-base --is-ancestor` to verify release tags are on the default branch and update `github-action-release-changelog` to `3.0.1`.
+
 ## [0.6.1] - 2026-12-04
 
 ### Fixed
@@ -238,3 +253,4 @@ No notable changes.
 [0.5.1]: https://github.com/kitschpatrol/astro-feed-kit/compare/v0.5.0...v0.5.1
 [0.6.0]: https://github.com/kitschpatrol/astro-feed-kit/compare/v0.5.1...v0.6.0
 [0.6.1]: https://github.com/kitschpatrol/astro-feed-kit/compare/v0.6.0...v0.6.1
+[0.6.2]: https://github.com/kitschpatrol/astro-feed-kit/compare/v0.6.1...v0.6.2
