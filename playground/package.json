@@ -21,7 +21,7 @@
 		"@astrojs/check": "^0.9.12",
 		"@astrojs/mdx": "^8.2.1",
 		"@types/node": "~24.13.6",
-		"astro": "^7.5.5",
+		"astro": "^7.5.6",
 		"astro-feed-kit": "link:..",
 		"poptab": "^1.2.4",
 		"sharp": "^0.35.6",
